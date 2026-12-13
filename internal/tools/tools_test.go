@@ -50,7 +50,7 @@ func TestHandleListPages_NilSandbox(t *testing.T) {
 
 func TestHandleGetPage_NilSandbox(t *testing.T) {
 	h := NewHandler(nil, nil)
-	_, _, err := h.HandleGetPage(context.Background(), nil, GetPageInput{Path: "test.pdf", Page: 1})
+	_, _, err := h.HandleGetPage(context.Background(), nil, GetPageInput{Path: "test.pdf", Page: new(1)})
 	if err == nil {
 		t.Fatal("expected error when sandbox is nil, got nil")
 	}
@@ -131,7 +131,7 @@ func TestJSONRoundTrip(t *testing.T) {
 
 	in := GetPageInput{
 		Path:   "example.pdf",
-		Page:   2,
+		Page:   new(2),
 		DPI:    &dpi,
 		Rotate: &rot,
 		Left:   &left,
@@ -150,8 +150,11 @@ func TestJSONRoundTrip(t *testing.T) {
 		t.Fatalf("failed to unmarshal GetPageInput: %v", err)
 	}
 
-	if out.Path != in.Path || out.Page != in.Page {
-		t.Fatalf("mismatched basic fields: got %+v, want %+v", out, in)
+	if out.Path != in.Path {
+		t.Fatalf("mismatched Path: got %s, want %s", out.Path, in.Path)
+	}
+	if out.Page == nil || *out.Page != 2 {
+		t.Fatalf("mismatched Page: got %v, want %v", out.Page, in.Page)
 	}
 	if out.DPI == nil || *out.DPI != dpi {
 		t.Fatalf("mismatched DPI: got %v, want %v", out.DPI, dpi)

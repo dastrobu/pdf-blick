@@ -66,7 +66,7 @@ Each tool is registered with `modelcontextprotocol/go-sdk/mcp`:
 - **Annotations:** `ReadOnlyHint: true`, `IdempotentHint: true`, `DestructiveHint: false`, `OpenWorldHint: false`.
 - **Inputs:**
   - `path` (string, required): Path to the PDF file.
-  - `page` (int, required): 1-indexed page number to render.
+  - `page` (*int, optional): 1-indexed page number to render. May only be omitted for single-page PDFs; an error is returned if omitted for multi-page documents.
   - `dpi` (*int, optional): Resolution in DPI (36-600). Defaults to 150 for full-page, or auto-scaled up to 600 DPI when zooming into a crop box.
   - `rotate` (*int, optional): Page rotation in degrees clockwise (0, 90, 180, 270, default: 0). Applied before cropping so bounding box coordinates apply to the rotated page.
   - `left`, `top`, `right`, `bottom` (*float64, optional): Normalized crop coordinates (0.0 to 1.0, applied after rotation with origin at top-left of the rotated page).
