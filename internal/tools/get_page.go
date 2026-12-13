@@ -11,7 +11,7 @@ import (
 // GetPageInput defines parameters for the get_page tool.
 type GetPageInput struct {
 	Path   string   `json:"path" long:"path" required:"true" description:"Path to the PDF file" jsonschema:"Path to the PDF file"`
-	Page   int      `json:"page" long:"page" required:"true" description:"1-indexed page number to render" jsonschema:"1-indexed page number to render"`
+	Page   *int     `json:"page,omitempty" long:"page" description:"1-indexed page number to render (optional; may only be omitted for single-page PDFs)" jsonschema:"Optional 1-indexed page number to render. May only be omitted for single-page PDFs; an error is returned if omitted for multi-page documents."`
 	DPI    *int     `json:"dpi,omitempty" long:"dpi" description:"Resolution in DPI (36-600, default: 150, auto-scaled when cropping)" jsonschema:"Optional rendering resolution in DPI (36-600). Defaults to 150 for full page, or automatically scales up to 600 DPI when zooming into a bounding box."`
 	Rotate *int     `json:"rotate,omitempty" long:"rotate" description:"Optional page rotation in degrees clockwise (0, 90, 180, 270, default: 0, applied before cropping)" jsonschema:"Optional page rotation in degrees clockwise (0, 90, 180, 270). Applied before cropping so bounding box coordinates apply to the rotated page. Defaults to 0."`
 	Left   *float64 `json:"left,omitempty" long:"left" description:"Left edge of bounding box (0.0 to 1.0, default: 0.0)" jsonschema:"Optional left edge of normalized crop bounding box (0.0 to 1.0, applied after rotation with origin at top-left of the rotated page, default 0.0)"`

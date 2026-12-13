@@ -173,7 +173,7 @@ func TestNewEngineWithConfig(t *testing.T) {
 
 	resDim, err := engSmallDim.RenderPage(ctx, RenderOptions{
 		Path: pdfPath,
-		Page: 1,
+		Page: new(1),
 		DPI:  new(300),
 	})
 	if err != nil {
@@ -193,7 +193,7 @@ func TestNewEngineWithConfig(t *testing.T) {
 
 	resDPI, err := engCustomDPI.RenderPage(ctx, RenderOptions{
 		Path: pdfPath,
-		Page: 1,
+		Page: new(1),
 	})
 	if err != nil {
 		t.Fatalf("RenderPage with custom DefaultDPI failed: %v", err)
@@ -440,7 +440,7 @@ func TestRenderPage_FullPage(t *testing.T) {
 
 	res, err := eng.RenderPage(ctx, RenderOptions{
 		Path: pdfPath,
-		Page: 1,
+		Page: new(1),
 	})
 	if err != nil {
 		t.Fatalf("RenderPage failed: %v", err)
@@ -479,7 +479,7 @@ func TestRenderPage_CustomDPI(t *testing.T) {
 
 	res150, err := eng.RenderPage(ctx, RenderOptions{
 		Path: pdfPath,
-		Page: 1,
+		Page: new(1),
 		DPI:  new(150),
 	})
 	if err != nil {
@@ -488,7 +488,7 @@ func TestRenderPage_CustomDPI(t *testing.T) {
 
 	res300, err := eng.RenderPage(ctx, RenderOptions{
 		Path: pdfPath,
-		Page: 1,
+		Page: new(1),
 		DPI:  new(300),
 	})
 	if err != nil {
@@ -520,7 +520,7 @@ func TestRenderPage_CropAutoDPI(t *testing.T) {
 
 	res, err := eng.RenderPage(ctx, RenderOptions{
 		Path:   pdfPath,
-		Page:   1,
+		Page:   new(1),
 		Left:   &left,
 		Top:    &top,
 		Right:  &right,
@@ -547,7 +547,7 @@ func TestRenderPage_CropAutoDPI(t *testing.T) {
 	top1D := 0.5
 	res1D, err := eng.RenderPage(ctx, RenderOptions{
 		Path: pdfPath,
-		Page: 1,
+		Page: new(1),
 		Top:  &top1D,
 	})
 	if err != nil {
@@ -572,7 +572,7 @@ func TestRenderPage_DPIClampingAndSafetyCap(t *testing.T) {
 	// High DPI (600) on A4 (595.28 x 841.89 pt) would be ~4960 x ~7016 px, exceeding 4096px cap
 	res, err := eng.RenderPage(ctx, RenderOptions{
 		Path: pdfPath,
-		Page: 1,
+		Page: new(1),
 		DPI:  new(600),
 	})
 	if err != nil {
@@ -586,7 +586,7 @@ func TestRenderPage_DPIClampingAndSafetyCap(t *testing.T) {
 	// Low DPI below 36 should clamp to 36
 	resLow, err := eng.RenderPage(ctx, RenderOptions{
 		Path: pdfPath,
-		Page: 1,
+		Page: new(1),
 		DPI:  new(10),
 	})
 	if err != nil {
@@ -605,24 +605,24 @@ func TestRenderPage_ValidationErrors(t *testing.T) {
 	ctx := context.Background()
 
 	// Invalid page < 1
-	_, err := eng.RenderPage(ctx, RenderOptions{Path: pdfPath, Page: 0})
+	_, err := eng.RenderPage(ctx, RenderOptions{Path: pdfPath, Page: new(0)})
 	if err == nil {
 		t.Error("expected error for page 0, got nil")
 	}
 
 	// Invalid page > total pages
-	_, err = eng.RenderPage(ctx, RenderOptions{Path: pdfPath, Page: 99})
+	_, err = eng.RenderPage(ctx, RenderOptions{Path: pdfPath, Page: new(99)})
 	if err == nil {
 		t.Error("expected error for page 99, got nil")
 	}
 
 	// Invalid DPI: 0 or negative
-	_, err = eng.RenderPage(ctx, RenderOptions{Path: pdfPath, Page: 1, DPI: new(0)})
+	_, err = eng.RenderPage(ctx, RenderOptions{Path: pdfPath, Page: new(1), DPI: new(0)})
 	if err == nil || !strings.Contains(err.Error(), "dpi must be > 0") {
 		t.Errorf("expected 'dpi must be > 0' for DPI 0, got: %v", err)
 	}
 
-	_, err = eng.RenderPage(ctx, RenderOptions{Path: pdfPath, Page: 1, DPI: new(-10)})
+	_, err = eng.RenderPage(ctx, RenderOptions{Path: pdfPath, Page: new(1), DPI: new(-10)})
 	if err == nil || !strings.Contains(err.Error(), "dpi must be > 0") {
 		t.Errorf("expected 'dpi must be > 0' for DPI -10, got: %v", err)
 	}
@@ -632,7 +632,7 @@ func TestRenderPage_ValidationErrors(t *testing.T) {
 	right := 0.2
 	_, err = eng.RenderPage(ctx, RenderOptions{
 		Path:  pdfPath,
-		Page:  1,
+		Page:  new(1),
 		Left:  &left,
 		Right: &right,
 	})
@@ -644,7 +644,7 @@ func TestRenderPage_ValidationErrors(t *testing.T) {
 	neg := -0.1
 	_, err = eng.RenderPage(ctx, RenderOptions{
 		Path: pdfPath,
-		Page: 1,
+		Page: new(1),
 		Top:  &neg,
 	})
 	if err == nil {
@@ -655,7 +655,7 @@ func TestRenderPage_ValidationErrors(t *testing.T) {
 	over := 1.1
 	_, err = eng.RenderPage(ctx, RenderOptions{
 		Path:   pdfPath,
-		Page:   1,
+		Page:   new(1),
 		Bottom: &over,
 	})
 	if err == nil {
@@ -693,7 +693,7 @@ func TestEngine_WarmupAndClose(t *testing.T) {
 		t.Errorf("expected closed error, got: %v", err)
 	}
 
-	_, err = eng.RenderPage(ctx, RenderOptions{Path: pdfPath, Page: 1})
+	_, err = eng.RenderPage(ctx, RenderOptions{Path: pdfPath, Page: new(1)})
 	if err == nil || !strings.Contains(err.Error(), "closed") {
 		t.Errorf("expected closed error, got: %v", err)
 	}
@@ -712,7 +712,7 @@ func TestContextCancellation(t *testing.T) {
 		t.Error("expected error with cancelled context in ListPages, got nil")
 	}
 
-	_, err = eng.RenderPage(ctx, RenderOptions{Path: pdfPath, Page: 1})
+	_, err = eng.RenderPage(ctx, RenderOptions{Path: pdfPath, Page: new(1)})
 	if err == nil {
 		t.Error("expected error with cancelled context in RenderPage, got nil")
 	}
@@ -756,7 +756,7 @@ func TestEngine_A4LetterFixture(t *testing.T) {
 	}
 
 	// Render full page at default DPI (150)
-	res, err := eng.RenderPage(ctx, RenderOptions{Path: pdfPath, Page: 1})
+	res, err := eng.RenderPage(ctx, RenderOptions{Path: pdfPath, Page: new(1)})
 	if err != nil {
 		t.Fatalf("RenderPage failed: %v", err)
 	}
@@ -858,7 +858,7 @@ func TestRenderPage_Rotation(t *testing.T) {
 
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
-			res, err := eng.RenderPage(ctx, RenderOptions{Path: pdfPath, Page: 1, Rotate: tc.rotate})
+			res, err := eng.RenderPage(ctx, RenderOptions{Path: pdfPath, Page: new(1), Rotate: tc.rotate})
 			if tc.expectErr {
 				if err == nil {
 					t.Fatalf("expected error containing %q, got nil", tc.errContains)
@@ -885,6 +885,56 @@ func TestRenderPage_Rotation(t *testing.T) {
 			}
 			if img.Bounds().Dx() != tc.expectedWidth || img.Bounds().Dy() != tc.expectedHeight {
 				t.Errorf("expected decoded image bounds %dx%d, got %v", tc.expectedWidth, tc.expectedHeight, img.Bounds())
+			}
+		})
+	}
+}
+
+func TestRenderPage_OmittedPage(t *testing.T) {
+	eng := NewEngine()
+	defer eng.Close()
+
+	ctx := context.Background()
+
+	tests := []struct {
+		name        string
+		pdfPath     func(t *testing.T) string
+		expectErr   bool
+		errContains string
+	}{
+		{
+			name: "single-page document defaults to page 1",
+			pdfPath: func(t *testing.T) string {
+				p := filepath.Join("..", "..", "testdata", "A4 Letter.pdf")
+				if _, err := os.Stat(p); err != nil {
+					t.Skipf("testdata/A4 Letter.pdf not found: %v", err)
+				}
+				return p
+			},
+		},
+		{
+			name:        "multi-page document requires page argument",
+			pdfPath:     writeTestPDF,
+			expectErr:   true,
+			errContains: "page argument is required",
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			path := tc.pdfPath(t)
+			res, err := eng.RenderPage(ctx, RenderOptions{Path: path})
+			if tc.expectErr {
+				if err == nil || !strings.Contains(err.Error(), tc.errContains) {
+					t.Fatalf("expected error containing %q, got: %v", tc.errContains, err)
+				}
+				return
+			}
+			if err != nil {
+				t.Fatalf("RenderPage failed: %v", err)
+			}
+			if res.Page != 1 || res.TotalPages != 1 {
+				t.Errorf("expected page 1 of 1, got page %d of %d", res.Page, res.TotalPages)
 			}
 		})
 	}

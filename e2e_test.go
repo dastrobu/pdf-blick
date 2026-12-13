@@ -222,7 +222,7 @@ func TestE2E_A4Letter_DirectCLIHandlers(t *testing.T) {
 	err = opts.GlobalOpts.Tool.GetPage.Handler(
 		opts.SandboxOpts{},
 		opts.EngineOpts{},
-		tools.GetPageInput{Path: testPDF, Page: 1},
+		tools.GetPageInput{Path: testPDF, Page: new(1)},
 		outPath,
 	)
 	if err != nil {
@@ -243,7 +243,7 @@ func TestE2E_A4Letter_DirectCLIHandlers(t *testing.T) {
 	err = opts.GlobalOpts.Tool.GetPage.Handler(
 		opts.SandboxOpts{},
 		opts.EngineOpts{},
-		tools.GetPageInput{Path: testPDF, Page: 1, Rotate: &rot90},
+		tools.GetPageInput{Path: testPDF, Page: new(1), Rotate: &rot90},
 		rotOutPath,
 	)
 	if err != nil {

@@ -105,7 +105,7 @@ type ListPagesOptions struct {
 // RenderOptions specifies parameters for rendering a PDF page or region.
 type RenderOptions struct {
 	Path   string
-	Page   int      // 1-indexed page number (1..page_count)
+	Page   *int     // optional 1-indexed page number (1..page_count); nil is only valid for single-page documents
 	DPI    *int     // optional; nil means auto (150 base DPI, auto-scaled when cropped)
 	Rotate *int     // optional page rotation in degrees clockwise: 0, 90, 180, 270 (nil defaults to 0)
 	Left   *float64 // optional 0.0..1.0 (default 0.0)
@@ -851,16 +851,22 @@ func (e *Engine) RenderPage(ctx context.Context, opts RenderOptions) (*RenderRes
 	}
 	pageCount := pcResp.PageCount
 
-	if opts.Page < 1 || opts.Page > pageCount {
-		return nil, fmt.Errorf("page %d out of bounds (document has %d pages)", opts.Page, pageCount)
+	page := 1
+	if opts.Page != nil {
+		page = *opts.Page
+		if page < 1 || page > pageCount {
+			return nil, fmt.Errorf("page %d out of bounds (document has %d pages)", page, pageCount)
+		}
+	} else if pageCount != 1 {
+		return nil, fmt.Errorf("page argument is required for documents with more than one page (this document has %d pages); page may only be omitted for single-page PDFs", pageCount)
 	}
 
 	sizeResp, err := e.instance.FPDF_GetPageSizeByIndex(&requests.FPDF_GetPageSizeByIndex{
 		Document: doc.Document,
-		Index:    opts.Page - 1,
+		Index:    page - 1,
 	})
 	if err != nil {
-		return nil, fmt.Errorf("failed to get page size for page %d: %w", opts.Page, err)
+		return nil, fmt.Errorf("failed to get page size for page %d: %w", page, err)
 	}
 
 	cropFracW := right - left
@@ -961,7 +967,7 @@ func (e *Engine) RenderPage(ctx context.Context, opts RenderOptions) (*RenderRes
 		Page: requests.Page{
 			ByIndex: &requests.PageByIndex{
 				Document: doc.Document,
-				Index:    opts.Page - 1,
+				Index:    page - 1,
 			},
 		},
 		StartX: -startX,
@@ -1001,7 +1007,7 @@ func (e *Engine) RenderPage(ctx context.Context, opts RenderOptions) (*RenderRes
 		WidthPx:      cropW,
 		HeightPx:     cropH,
 		EffectiveDPI: effectiveDPI,
-		Page:         opts.Page,
+		Page:         page,
 		TotalPages:   pageCount,
 		Rotate:       rotDegrees,
 		Left:         left,

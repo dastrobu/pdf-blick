@@ -264,8 +264,8 @@ func TestParseToolGetPage(t *testing.T) {
 	if cmd.Path != "doc.pdf" {
 		t.Fatalf("expected path doc.pdf, got %s", cmd.Path)
 	}
-	if cmd.Page != 3 {
-		t.Fatalf("expected page 3, got %d", cmd.Page)
+	if cmd.Page == nil || *cmd.Page != 3 {
+		t.Fatalf("expected page 3, got %v", cmd.Page)
 	}
 	if cmd.DPI == nil || *cmd.DPI != 300 {
 		t.Fatalf("expected DPI 300, got %v", cmd.DPI)
@@ -289,7 +289,7 @@ func TestParseToolGetPage(t *testing.T) {
 		t.Fatalf("expected output output.png, got %s", cmd.Output)
 	}
 
-	// Verify omitted DPI and crop coordinates default to nil
+	// Verify omitted DPI, page, and crop coordinates default to nil
 	optsDefault, _, err := ParseArgs([]string{"tool", "get_page", "--path", "doc.pdf", "--page", "1"})
 	if err != nil {
 		t.Fatalf("unexpected error parsing defaults: %v", err)
@@ -299,6 +299,15 @@ func TestParseToolGetPage(t *testing.T) {
 	}
 	if optsDefault.Tool.GetPage.Left != nil || optsDefault.Tool.GetPage.Top != nil || optsDefault.Tool.GetPage.Right != nil || optsDefault.Tool.GetPage.Bottom != nil {
 		t.Fatalf("expected nil crop coordinates when omitted")
+	}
+
+	// Verify page is nil when omitted (only valid for single-page PDFs)
+	optsNoPage, _, err := ParseArgs([]string{"tool", "get_page", "--path", "doc.pdf"})
+	if err != nil {
+		t.Fatalf("unexpected error parsing without page: %v", err)
+	}
+	if optsNoPage.Tool.GetPage.Page != nil {
+		t.Fatalf("expected nil page when omitted, got %v", optsNoPage.Tool.GetPage.Page)
 	}
 }
 
@@ -360,12 +369,12 @@ func TestExecuteHandlers(t *testing.T) {
 		EngineOpts:  EngineOpts{MaxImageDimension: 2048},
 		GetPageInput: tools.GetPageInput{
 			Path: "test.pdf",
-			Page: 1,
+			Page: new(1),
 		},
 		Output: "out.png",
 		Handler: func(sb SandboxOpts, eng EngineOpts, in tools.GetPageInput, out string) error {
 			getPageExecuted = true
-			if out != "out.png" || in.Page != 1 || eng.MaxImageDimension != 2048 {
+			if out != "out.png" || in.Page == nil || *in.Page != 1 || eng.MaxImageDimension != 2048 {
 				t.Fatalf("unexpected input in handler: in=%v, eng=%v, out=%s", in, eng, out)
 			}
 			return nil
