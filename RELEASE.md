@@ -12,7 +12,7 @@ This document describes how to create and publish a new release of `pdf-blick`.
 
 2. **GitHub Personal Access Token for Homebrew**:
    - A GitHub Personal Access Token (classic) with `repo` scope.
-   - Stored as a secret named `HOMEBREW_TAP_GITHUB_TOKEN` in the repository settings:
+   - Stored as a secret named `HOMEBREW_TAP_TOKEN` in the repository settings:
      `https://github.com/dastrobu/pdf-blick/settings/secrets/actions`
 
 ---
